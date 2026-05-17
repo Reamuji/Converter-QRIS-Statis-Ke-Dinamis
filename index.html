@@ -13,6 +13,9 @@
         <div id="my-qr-reader" style="width:500px"></div>
     </div>
     <div style="display: flex; justify-content: center;">
+        Amount : <input type="text" id="jumlah" value = "10000"/><br>
+    </div>
+    <div style="display: flex; justify-content: center;">
         output :
     </div>
     <div style="display: flex; justify-content: center;">
@@ -36,26 +39,30 @@
     }
 
     domReady(()=>{
-
-        function onScanSuccess(decodeText, decodeResult){
-            console.log ({'decodeText':decodeText,'decodeResult':decodeResult})
-            let canvas = document.getElementById("canvas")        
-            let qrInput = document.getElementById("qrInput")
-
-            const newQRIS = generateDynamicQRISPayload(decodeText,10000)
-            
-            QRCode.toCanvas(canvas, newQRIS, (err) => {
-                if(err) console.error(err)
-                console.log('scan berhasil!')
-            })
-        }
         var htmlscanner = new Html5QrcodeScanner(
             "my-qr-reader",
             { fps:10, qrbox:250 }
         )
+        htmlscanner.render((decodeText, decodeResult)=>{
+            console.log ({'decodeText':decodeText,'decodeResult':decodeResult})
+            let canvas = document.getElementById("canvas")  
 
-        htmlscanner.render(onScanSuccess)
+            
+            const inputHarga = document.getElementById("jumlah");
+            
+            const updateQrCode = ()=>{
+                const harga = parseInt(inputHarga.value)
+                const newQRIS = generateDynamicQRISPayload(decodeText,harga)
+                
+                QRCode.toCanvas(canvas, newQRIS, (err) => {
+                    if(err) console.error(err)
+                    console.log('scan berhasil!')
+                })
+            }
 
+            inputHarga.addEventListener("input", updateQrCode);
+            updateQrCode()
+        })
     })
 
     const CRC16 = (str)=>{
@@ -74,6 +81,7 @@
     };
 
     const generateDynamicQRISPayload = (staticQRISPayload, amount) => {
+        console.log(staticQRISPayload)
         const qrisWithoutCRC = staticQRISPayload.substring(0,staticQRISPayload.length - 4);
         
         const dynamicQris = qrisWithoutCRC.replace("010211","010212");
@@ -94,14 +102,5 @@
         return payload + newCRC;
     }
 
-    function generateQR() {
-        let canvas = document.getElementById("canvas")
-        let qrInput = document.getElementById("qrInput")
-
-        QRCode.toCanvas(canvas, qrInput.value, (err) => {
-            if(err) console.error(err)
-            console.log('scan berhasil!')
-        })
-    }
 </script>
 </html>
